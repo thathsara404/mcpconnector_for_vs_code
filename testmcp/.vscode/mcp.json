@@ -1,0 +1,9 @@
+{
+	"servers": {
+		"testmcp-server": {
+			"command": "node",
+			"args": ["build/index.js"],
+			"cwd": "${workspaceFolder}"
+		}
+	}
+}
