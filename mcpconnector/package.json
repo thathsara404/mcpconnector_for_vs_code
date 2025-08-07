@@ -1,0 +1,150 @@
+{
+  "name": "mcp-copilot-bridge",
+  "displayName": "Universal MCP Connector",
+  "description": "Universal connector for any Model Context Protocol (MCP) server - dynamically discovers tools and makes them available to GitHub Copilot Chat",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguageModelTool:get_current_time",
+    "onLanguageModelTool:calculate",
+    "onLanguageModelTool:system_info",
+    "onLanguageModelTool:file_stats",
+    "onChatParticipant:mcpconnector.mcp",
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "mcpconnector.mcp",
+        "fullName": "MCP Tools",
+        "name": "mcp",
+        "description": "Access tools from Model Context Protocol (MCP) servers",
+        "isSticky": false
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "get_current_time",
+        "displayName": "Get Current Time",
+        "modelDescription": "Get the current time in any timezone. Perfect for time-related queries like 'what time is it in London' or scheduling questions. This tool provides real-time data."
+      },
+      {
+        "name": "calculate", 
+        "displayName": "Calculator",
+        "modelDescription": "Perform mathematical calculations including basic arithmetic, percentages, and mathematical expressions. Use for any math queries like 'calculate 15% of 250'."
+      },
+      {
+        "name": "system_info",
+        "displayName": "System Information", 
+        "modelDescription": "Get basic system information including OS, memory, CPU, and other system metrics."
+      },
+      {
+        "name": "file_stats",
+        "displayName": "File Statistics",
+        "modelDescription": "Get statistics about files or directories including size, modification dates, and file counts."
+      }
+    ],
+    "commands": [
+      {
+        "command": "mcpconnector.showInfo",
+        "title": "MCP Connector: Show Status"
+      },
+      {
+        "command": "mcpconnector.testConnection",
+        "title": "MCP Connector: Test Connections"
+      },
+      {
+        "command": "mcpconnector.addServer",
+        "title": "MCP Connector: Add Server"
+      },
+      {
+        "command": "mcpconnector.debugTools",
+        "title": "MCP Connector: Debug Tools"
+      },
+      {
+        "command": "mcpconnector.debugModels",
+        "title": "MCP Connector: Debug Models"
+      }
+    ],
+    "configuration": {
+      "title": "MCP Connector",
+      "properties": {
+        "mcpConnector.servers": {
+          "type": "array",
+          "default": [],
+          "description": "MCP server configurations",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique identifier for the server"
+              },
+              "name": {
+                "type": "string",
+                "description": "Display name for the server"
+              },
+              "command": {
+                "type": "string",
+                "description": "Command to run the server"
+              },
+              "args": {
+                "type": "array",
+                "description": "Arguments for the server command",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for the server"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "command",
+              "args"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.9",
+    "@types/vscode": "^1.102.0",
+    "@typescript-eslint/eslint-plugin": "^8.31.1",
+    "@typescript-eslint/parser": "^8.31.1",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.25.3",
+    "eslint": "^9.25.1",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.1"
+  }
+}
