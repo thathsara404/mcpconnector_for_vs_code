@@ -14,6 +14,12 @@
     "onLanguageModelTool:calculate",
     "onLanguageModelTool:system_info",
     "onLanguageModelTool:file_stats",
+    "onLanguageModelTool:jira_search",
+    "onLanguageModelTool:jira_search_structured",
+    "onLanguageModelTool:jira_get_issue",
+    "onLanguageModelTool:jira_get_context",
+    "onLanguageModelTool:confluence_search",
+    "onLanguageModelTool:confluence_get_page",
     "onChatParticipant:mcpconnector.mcp",
     "onStartupFinished"
   ],
@@ -48,6 +54,36 @@
         "name": "file_stats",
         "displayName": "File Statistics",
         "modelDescription": "Get statistics about files or directories including size, modification dates, and file counts."
+      },
+      {
+        "name": "jira_search",
+        "displayName": "Jira Search",
+        "modelDescription": "Search for Jira issues using natural language queries. Ask about tickets, bugs, tasks assigned to you or others, project status, high priority issues, etc. Perfect for queries like 'show my assigned tickets', 'find bugs in project XYZ', or 'recent high priority issues'."
+      },
+      {
+        "name": "jira_search_structured",
+        "displayName": "Jira Structured Search", 
+        "modelDescription": "Search for Jira issues using structured parameters for precise control. Use this when you need to specify exact project names, assignees, issue types, sprint information, or other specific criteria. The AI should extract parameters from user queries and call this tool for better results when specific details are mentioned."
+      },
+      {
+        "name": "jira_get_issue",
+        "displayName": "Get Jira Issue",
+        "modelDescription": "Get detailed information about a specific Jira issue by its key (e.g., ABC-123). Use when users mention specific ticket numbers or want full details about a particular issue."
+      },
+      {
+        "name": "jira_get_context",
+        "displayName": "Get Jira Context",
+        "modelDescription": "Get recently accessed Jira issues and their context for reference in follow-up questions. Useful for referring to previous tickets mentioned in the conversation or searching comments across recently viewed issues."
+      },
+      {
+        "name": "confluence_search",
+        "displayName": "Confluence Search",
+        "modelDescription": "Search for Confluence pages and documentation using natural language queries. Ask about documentation, guides, APIs, processes, or any content stored in Confluence. Perfect for queries like 'API documentation', 'user guides for project X', or 'recent pages in DEV space'."
+      },
+      {
+        "name": "confluence_get_page",
+        "displayName": "Get Confluence Page",
+        "modelDescription": "Get the full content of a specific Confluence page by its ID. Use when users want to read the complete content of a specific documentation page."
       }
     ],
     "commands": [
@@ -124,21 +160,14 @@
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
     "package": "npm run check-types && npm run lint && node esbuild.js --production",
-    "compile-tests": "tsc -p . --outDir out",
-    "watch-tests": "tsc -p . -w --outDir out",
-    "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "check-types": "tsc --noEmit",
-    "lint": "eslint src",
-    "test": "vscode-test"
+    "lint": "eslint src"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.9",
     "@types/vscode": "^1.102.0",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@typescript-eslint/parser": "^8.31.1",
-    "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.25.3",
     "eslint": "^9.25.1",
     "npm-run-all": "^4.1.5",

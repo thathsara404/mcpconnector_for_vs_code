@@ -60,7 +60,7 @@ class UniversalMcpConnector {
 		servers.push(...userServers);
 
 		// Add TestMCP server if it exists (for backward compatibility)
-		const testMcpPath = 'C:\\Users\\tudugampal\\Downloads\\testmcp';
+		const testMcpPath = 'C:\\Users\\tudugampal\\Downloads\\SampleMCP\\testmcp';
 		const testMcpIndexPath = path.join(testMcpPath, 'build', 'index.js');
 		
 		try {
@@ -68,10 +68,17 @@ class UniversalMcpConnector {
 			await vscode.workspace.fs.stat(vscode.Uri.file(testMcpIndexPath));
 			servers.push({
 				id: 'testmcp',
-				name: 'TestMCP Server',
+				name: 'TestMCP Server with Jira & Confluence',
 				command: 'node',
 				args: [testMcpIndexPath],
-				cwd: testMcpPath
+				cwd: testMcpPath,
+				env: {
+					// Pass environment variables for Jira and Confluence
+					CONFLUENCE_URL: process.env.CONFLUENCE_URL || '',
+					CONFLUENCE_PERSONAL_TOKEN: process.env.CONFLUENCE_PERSONAL_TOKEN || '',
+					JIRA_URL: process.env.JIRA_URL || '',
+					JIRA_PERSONAL_TOKEN: process.env.JIRA_PERSONAL_TOKEN || ''
+				}
 			});
 		} catch {
 			// TestMCP not found, skip
@@ -406,6 +413,14 @@ class UniversalMcpConnector {
 				return ['system', 'computer', 'hardware', 'info'];
 			case 'file_stats':
 				return ['file', 'filesystem', 'directory', 'stats'];
+			case 'jira_search':
+				return ['jira', 'ticket', 'issue', 'bug', 'task', 'project', 'status', 'assigned'];
+			case 'jira_get_issue':
+				return ['jira', 'ticket', 'issue', 'details', 'key'];
+			case 'confluence_search':
+				return ['confluence', 'documentation', 'wiki', 'page', 'guide', 'api', 'docs'];
+			case 'confluence_get_page':
+				return ['confluence', 'page', 'content', 'documentation'];
 			default:
 				return ['mcp', 'tool', tool.serverId];
 		}
@@ -430,6 +445,18 @@ class UniversalMcpConnector {
 			
 			case 'file_stats':
 				return `Get file or directory statistics including size, modification dates, and file counts. Use this when users ask about file information or directory contents.`;
+			
+			case 'jira_search':
+				return `Search Jira for issues, tickets, bugs, and tasks. Use this when users ask about: assigned tickets, project status, bug reports, open issues, recent tickets, high priority items, specific project issues, or any Jira-related queries. Examples: "show my tickets", "find bugs in project XYZ", "high priority issues", "recent tasks assigned to me".`;
+			
+			case 'jira_get_issue':
+				return `Get detailed information about a specific Jira issue by its key. Use this when users provide a Jira ticket number or ask for details about a specific issue. Examples: "show me ABC-123", "details for ticket XYZ-456".`;
+			
+			case 'confluence_search':
+				return `Search Confluence for documentation, guides, and wiki pages. Use this when users ask about: documentation, API guides, user manuals, processes, how-to guides, project documentation, or any content stored in Confluence. Examples: "API documentation", "user guide for X", "how to configure Y", "development processes".`;
+			
+			case 'confluence_get_page':
+				return `Get the full content of a specific Confluence page. Use this when users ask for complete page content or provide a specific page ID. Examples: "show full content of page", "get page details".`;
 			
 			default:
 				return `${baseDescription}. Available via MCP server: ${tool.serverId}`;
@@ -487,6 +514,68 @@ class UniversalMcpConnector {
 						}
 					},
 					required: ['path']
+				};
+			
+			case 'jira_search':
+				return {
+					type: 'object',
+					properties: {
+						userQuery: {
+							type: 'string',
+							description: 'Natural language question about Jira issues (e.g., "show my assigned tickets", "find bugs in project ABC")'
+						},
+						maxResults: {
+							type: 'number',
+							description: 'Maximum number of results to return (default: 20)',
+							default: 20
+						}
+					},
+					required: ['userQuery']
+				};
+			
+			case 'jira_get_issue':
+				return {
+					type: 'object',
+					properties: {
+						issueKey: {
+							type: 'string',
+							description: 'Jira issue key (e.g., "ABC-123")'
+						}
+					},
+					required: ['issueKey']
+				};
+			
+			case 'confluence_search':
+				return {
+					type: 'object',
+					properties: {
+						userQuery: {
+							type: 'string',
+							description: 'Natural language question about Confluence content (e.g., "API documentation", "user guides")'
+						},
+						maxResults: {
+							type: 'number',
+							description: 'Maximum number of results to return (default: 20)',
+							default: 20
+						},
+						spaceKey: {
+							type: 'string',
+							description: 'Specific Confluence space key to search in (optional)'
+						}
+					},
+					required: ['userQuery']
+				};
+			
+			case 'confluence_get_page':
+				return {
+					type: 'object',
+					properties: {
+						pageId: {
+							type: 'string',
+							description: 'Confluence page ID'
+						}
+					},
+					required: ['pageId']
 				};
 			
 			default:

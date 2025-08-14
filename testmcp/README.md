@@ -1,17 +1,22 @@
 # TestMCP Server
 
-A Model Context Protocol (MCP) server built with TypeScript that provides utility tools for AI assistants like GitHub Copilot Chat.
+A Model Context Protocol (MCP) server built with TypeScript that provides utility tools and Atlassian integrations for AI assistants like GitHub Copilot Chat.
 
 ## Overview
 
-This MCP server implements several useful tools that AI models can use to assist with development tasks. It's built using the official MCP SDK and demonstrates how to create MCP servers that integrate with AI assistants in VS Code.
+This MCP server implements several useful tools that AI models can use to assist with development tasks and project management. It's built using the official MCP SDK and demonstrates how to create MCP servers that integrate with AI assistants in VS Code.
 
 ## Features
 
+### System Tools
 - **Get Current Time**: Returns the current time in any timezone
 - **Calculate**: Performs mathematical calculations safely
 - **File Stats**: Provides detailed information about files and directories
 - **System Info**: Returns comprehensive system information
+
+### Atlassian Integration
+- **Jira Tools**: Search issues, get detailed issue information with epic links and sprint data
+- **Confluence Tools**: Search pages and retrieve detailed page content
 - Built with TypeScript for type safety
 - Uses Zod for input validation
 - Follows MCP specification standards
@@ -24,7 +29,18 @@ This MCP server implements several useful tools that AI models can use to assist
    ```bash
    npm install
    ```
-3. Build the project:
+3. **Configure Atlassian Credentials** (for Jira/Confluence tools):
+   ```bash
+   # Copy the example environment file
+   cp .env.example .env
+   
+   # Edit .env file with your credentials
+   CONFLUENCE_URL=https://your-confluence-instance.com
+   CONFLUENCE_PERSONAL_TOKEN=your_confluence_personal_token_here
+   JIRA_URL=https://your-jira-instance.com
+   JIRA_PERSONAL_TOKEN=your_jira_personal_token_here
+   ```
+4. Build the project:
    ```bash
    npm run build
    ```
@@ -47,14 +63,27 @@ npm start
 
 ### Example Interactions with Copilot Chat
 Try asking Copilot Chat things like:
+
+**System Tools:**
 - "What time is it in Tokyo?"
 - "Calculate 25 * 4 + 10"
 - "Show me stats for the src directory"
 - "What are the system specs of this machine?"
 
-## Available Tools
+**Jira Integration:**
+- "Search for bugs in project ABC"
+- "Find issues assigned to john.doe@company.com"
+- "Get details for issue ABC-123"
+- "Show me all high priority issues"
+
+**Confluence Integration:**
+- "Search Confluence for API documentation"
+- "Find pages about deployment process"
+- "Get the content of page with ID 12345"
 
 ## Available Tools
+
+### System Tools
 
 #### get_current_time
 Returns the current time in a specified timezone.
@@ -79,16 +108,57 @@ Returns comprehensive system information including OS, memory, CPU, and runtime 
 
 **Parameters:** None
 
+### Jira Tools
+
+#### jira_search
+Search for Jira issues using JQL (Jira Query Language) or simple text queries.
+
+**Parameters:**
+- `query` (required): JQL query or simple search text
+- `maxResults` (optional): Maximum number of results to return (default: 20)
+
+#### jira_search_structured
+Enhanced Jira search that analyzes natural language queries and constructs appropriate JQL.
+
+**Parameters:**
+- `userQuery` (required): Natural language query (e.g., "bugs assigned to me")
+- `maxResults` (optional): Maximum number of results to return (default: 20)
+
+#### jira_get_issue
+Retrieve detailed information about a specific Jira issue, including epic links, sprint data, and story points.
+
+**Parameters:**
+- `issueKey` or `key` (required): Jira issue key (e.g., 'ABC-123')
+
+### Confluence Tools
+
+#### confluence_search
+Search Confluence pages using CQL (Confluence Query Language) or simple text queries.
+
+**Parameters:**
+- `query` (required): Search query or CQL
+- `maxResults` (optional): Maximum number of results to return (default: 20)
+
+#### confluence_get_page
+Retrieve detailed content of a specific Confluence page.
+
+**Parameters:**
+- `pageId` (required): Confluence page ID
+
 ## Development
 
 ### Project Structure
 ```
 testmcp/
 ├── src/
-│   └── index.ts          # Main server implementation
-├── build/                # Compiled TypeScript output
+│   ├── index.ts              # Main server implementation
+│   ├── jira-connector.ts     # Jira API integration with epic links support
+│   └── confluence-connector.ts # Confluence API integration
+├── build/                    # Compiled TypeScript output
+├── .env.example              # Environment configuration template
+├── .env                      # Your actual credentials (git-ignored)
 ├── .vscode/
-│   └── mcp.json         # MCP server configuration
+│   └── mcp.json             # MCP server configuration
 ├── .github/
 │   └── copilot-instructions.md
 └── package.json
@@ -98,6 +168,37 @@ testmcp/
 - `npm run build` - Compile TypeScript to JavaScript
 - `npm start` - Run the compiled server
 - `npm run dev` - Build and run in one command
+
+## Jira Integration Details
+
+### Epic Links and Advanced Fields
+The Jira integration includes comprehensive field mapping to extract maximum information from issues:
+
+- **Epic Links**: Extracts epic information using multiple strategies:
+  - Next-gen projects: Uses `parent` field for epic relationships
+  - Classic projects: Uses `customfield_10014` (common epic link field)
+  - Epic name resolution through additional API calls when needed
+
+- **Sprint Information**: Extracts current sprint data from `customfield_10020`
+- **Story Points**: Retrieves story point estimates from `customfield_10016`
+- **Components**: Lists all project components associated with the issue
+- **Fix Versions**: Shows target fix versions for the issue
+- **Resolution**: Displays issue resolution when completed
+
+### Custom Field Configuration
+Different Jira instances may use different custom field IDs. The implementation handles the most common configurations, but you may need to adjust custom field IDs in `jira-connector.ts` if your instance uses different mappings:
+
+```typescript
+// Common custom field mappings (may vary by instance):
+// customfield_10014 - Epic Link (classic projects)
+// customfield_10020 - Sprint
+// customfield_10016 - Story Points
+```
+
+### Authentication
+Uses Atlassian API tokens for secure authentication. Create tokens at:
+- Jira: `https://id.atlassian.com/manage-profile/security/api-tokens`
+- Confluence: Same token can be used for both services
 
 ## MCP Integration
 
